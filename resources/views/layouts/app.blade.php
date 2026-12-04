@@ -50,11 +50,12 @@
             --pos-bg: #17261e;
             --neg-bg: #2a1819;
         }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
             background-color: var(--bg);
             color: var(--ink-1);
-            transition: background-color 160ms var(--ease), color 160ms var(--ease);
+            transition: background-color 220ms var(--ease), color 220ms var(--ease);
         }
         .font-mono-num {
             font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -64,49 +65,84 @@
         .surface {
             background-color: var(--surface);
             border: 1px solid var(--hairline);
-            transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+            transition: background-color 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
         }
         .surface-raised {
             background-color: var(--raised);
             border: 1px solid var(--hairline);
+            transition: background-color 220ms var(--ease), border-color 220ms var(--ease), transform 240ms var(--ease), box-shadow 240ms var(--ease);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.12);
         }
         .ctrl {
             background-color: var(--surface);
             color: var(--ink-1);
             border: 1px solid var(--hairline);
             border-radius: 8px;
-            transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+            transition: border-color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
         }
+        .ctrl:hover { border-color: color-mix(in srgb, var(--ink-3) 45%, transparent); }
         .ctrl:focus {
             outline: 2px solid var(--accent);
             outline-offset: 1px;
+        }
+        button, [role="button"], summary, a { touch-action: manipulation; }
+        .btn-primary, .btn-accent, .btn-ghost {
+            transition: opacity 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease), transform 140ms var(--ease);
         }
         .btn-primary {
             background-color: var(--ink-1);
             color: var(--surface);
             border-radius: 8px;
-            transition: opacity 150ms var(--ease), transform 120ms var(--ease);
         }
         .btn-primary:hover { opacity: 0.88; }
-        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:active { transform: scale(0.97); }
         .btn-accent {
             background-color: var(--accent);
             color: var(--accent-ink);
             border-radius: 8px;
-            transition: opacity 150ms var(--ease), transform 120ms var(--ease);
         }
         .btn-accent:hover { opacity: 0.9; }
-        .btn-accent:active { transform: scale(0.98); }
+        .btn-accent:active { transform: scale(0.97); }
         .btn-ghost {
             background-color: transparent;
             color: var(--ink-2);
             border: 1px solid var(--hairline);
             border-radius: 8px;
-            transition: background-color 150ms var(--ease), color 150ms var(--ease);
         }
         .btn-ghost:hover {
             background-color: var(--raised);
             color: var(--ink-1);
+        }
+        .btn-ghost:active { transform: scale(0.97); }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes barGrow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        .animate-in { animation: fadeSlideIn 260ms var(--ease) both; }
+        .bar-fill { transform-origin: left; }
+        tbody tr { transition: background-color 180ms var(--ease); }
+        tbody tr:hover { background-color: color-mix(in srgb, var(--raised) 55%, transparent); }
+
+        dialog::backdrop {
+            background: rgba(18, 17, 15, 0.48);
+            backdrop-filter: blur(3px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -145,13 +181,13 @@
 
     <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         @if (session('success'))
-            <div class="mb-6 rounded-lg px-4 py-3 text-sm" style="background-color: var(--pos-bg); color: var(--pos); border: 1px solid var(--hairline);">
+            <div class="animate-in mb-6 rounded-lg px-4 py-3 text-sm" style="background-color: var(--pos-bg); color: var(--pos); border: 1px solid var(--hairline);">
                 {{ session('success') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-6 rounded-lg px-4 py-3 text-sm" style="background-color: var(--neg-bg); color: var(--neg); border: 1px solid var(--hairline);">
+            <div class="animate-in mb-6 rounded-lg px-4 py-3 text-sm" style="background-color: var(--neg-bg); color: var(--neg); border: 1px solid var(--hairline);">
                 <ul class="list-disc pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -163,6 +199,7 @@
         @yield('content')
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script>
         (() => {
             const root = document.documentElement;
@@ -185,6 +222,109 @@
                 syncUi();
                 window.dispatchEvent(new CustomEvent('uangku-theme-change', { detail: next }));
             });
+
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof gsap === 'undefined';
+
+            const closeDetails = (details) => {
+                const content = details.querySelector('summary ~ *');
+                if (reduced || !content || !details.open) {
+                    details.removeAttribute('open');
+                    return;
+                }
+                gsap.killTweensOf(content);
+                content.style.overflow = 'hidden';
+                gsap.to(content, {
+                    height: 0,
+                    opacity: 0,
+                    duration: 0.22,
+                    ease: 'power2.inOut',
+                    onComplete: () => {
+                        details.removeAttribute('open');
+                        gsap.set(content, { clearProps: 'height,opacity,overflow' });
+                    }
+                });
+            };
+
+            const openDetails = (details) => {
+                const content = details.querySelector('summary ~ *');
+                details.setAttribute('open', '');
+                if (reduced || !content) return;
+                gsap.killTweensOf(content);
+                content.style.overflow = 'hidden';
+                gsap.fromTo(content,
+                    { height: 0, opacity: 0 },
+                    {
+                        height: 'auto',
+                        opacity: 1,
+                        duration: 0.32,
+                        ease: 'power3.out',
+                        onComplete: () => gsap.set(content, { clearProps: 'height,overflow' })
+                    }
+                );
+            };
+
+            document.querySelectorAll('details > summary').forEach((summary) => {
+                summary.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const details = summary.parentElement;
+                    details.open ? closeDetails(details) : openDetails(details);
+                });
+            });
+
+            if (!reduced) {
+                document.querySelectorAll('[data-stagger]').forEach((group) => {
+                    gsap.from(group.children, {
+                        y: 12,
+                        opacity: 0,
+                        duration: 0.42,
+                        stagger: 0.045,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity'
+                    });
+                });
+
+                const bars = document.querySelectorAll('.bar-fill');
+                if (bars.length) {
+                    gsap.from(bars, {
+                        scaleX: 0,
+                        duration: 0.65,
+                        stagger: 0.05,
+                        ease: 'power3.out',
+                        clearProps: 'transform'
+                    });
+                }
+            }
+
+            window.uangkuMotion = {
+                closeDetails,
+                openDialog: (dialog) => {
+                    dialog.showModal();
+                    if (reduced) return;
+                    gsap.killTweensOf(dialog);
+                    gsap.fromTo(dialog,
+                        { opacity: 0, y: 16, scale: 0.96 },
+                        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
+                    );
+                },
+                closeDialog: (dialog) => {
+                    if (reduced || !dialog.open) {
+                        dialog.close();
+                        return;
+                    }
+                    gsap.killTweensOf(dialog);
+                    gsap.to(dialog, {
+                        opacity: 0,
+                        y: 10,
+                        scale: 0.97,
+                        duration: 0.18,
+                        ease: 'power2.in',
+                        onComplete: () => {
+                            dialog.close();
+                            gsap.set(dialog, { clearProps: 'transform,opacity' });
+                        }
+                    });
+                }
+            };
         })();
     </script>
 </body>

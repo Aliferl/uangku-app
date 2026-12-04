@@ -32,12 +32,12 @@
             </select>
         </div>
 
-        <div id="filterMonth" class="{{ $period === 'month' ? '' : 'hidden' }}">
+        <div id="filterMonth" class="animate-in {{ $period === 'month' ? '' : 'hidden' }}">
             <label class="mb-1 block text-xs" style="color: var(--ink-3);">Bulan</label>
             <input type="month" name="month" value="{{ $month }}" class="ctrl h-9 px-3 text-sm">
         </div>
 
-        <div id="filterQuarter" class="{{ $period === 'quarter' ? '' : 'hidden' }}">
+        <div id="filterQuarter" class="animate-in {{ $period === 'quarter' ? '' : 'hidden' }}">
             <label class="mb-1 block text-xs" style="color: var(--ink-3);">Kuartal</label>
             <select name="quarter" class="ctrl h-9 px-3 text-sm">
                 <option value="1" @selected($quarter === 1)>Q1 (Jan–Mar)</option>
@@ -47,7 +47,7 @@
             </select>
         </div>
 
-        <div id="filterYear" class="{{ in_array($period, ['quarter', 'year']) ? '' : 'hidden' }}">
+        <div id="filterYear" class="animate-in {{ in_array($period, ['quarter', 'year']) ? '' : 'hidden' }}">
             <label class="mb-1 block text-xs" style="color: var(--ink-3);">Tahun</label>
             <select name="year" class="ctrl h-9 px-3 text-sm">
                 @foreach ($availableYears as $y)
@@ -76,33 +76,33 @@
             </select>
         </div>
 
-        <button type="submit" class="btn-primary h-9 px-4 text-sm font-medium">
+        <button type="submit" class="btn-primary h-9 px-4 text-sm font-medium mt-3">
             Terapkan
         </button>
     </form>
 </header>
 
 {{-- Ringkasan Saldo & Arus Kas --}}
-<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-    <div class="surface flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
+<section data-stagger class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div class="surface card-hover flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
         <p class="text-xs leading-4" style="color: var(--ink-3);">Total saldo semua dompet</p>
         <p class="font-mono-num whitespace-nowrap text-xl font-medium leading-7 tabular-nums" style="color: var(--ink-1);">{{ $rp($totalBalance) }}</p>
     </div>
-    <div class="surface flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
+    <div class="surface card-hover flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
         <p class="text-xs leading-4" style="color: var(--ink-3);">Pemasukan · {{ $periodLabel }}</p>
         <p class="font-mono-num whitespace-nowrap text-xl font-medium leading-7 tabular-nums" style="color: var(--pos);">{{ $rp($monthlyIncome) }}</p>
     </div>
-    <div class="surface flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
+    <div class="surface card-hover flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
         <p class="text-xs leading-4" style="color: var(--ink-3);">Pengeluaran · {{ $periodLabel }}</p>
         <p class="font-mono-num whitespace-nowrap text-xl font-medium leading-7 tabular-nums" style="color: var(--neg);">{{ $rp($monthlyExpense) }}</p>
     </div>
-    <div class="surface flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
+    <div class="surface card-hover flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
         <p class="text-xs leading-4" style="color: var(--ink-3);">Selisih · {{ $periodLabel }}</p>
         <p class="font-mono-num whitespace-nowrap text-xl font-medium leading-7 tabular-nums" style="color: {{ $net >= 0 ? 'var(--pos)' : 'var(--neg)' }};">
             {{ $net < 0 ? '− ' : '' }}{{ $rp(abs($net)) }}
         </p>
     </div>
-    <div class="surface flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
+    <div class="surface card-hover flex min-h-28 min-w-0 flex-col justify-between rounded-xl p-5">
         <p class="text-xs leading-4" style="color: var(--ink-3);">Transfer · {{ $periodLabel }}</p>
         <p class="font-mono-num whitespace-nowrap text-xl font-medium leading-7 tabular-nums" style="color: var(--ink-2);">{{ $rp($periodTransfers) }}</p>
     </div>
@@ -142,17 +142,17 @@
                 <button type="submit" class="btn-accent h-9 px-4 text-sm font-medium">
                     Simpan
                 </button>
-                <button type="button" onclick="this.closest('details').removeAttribute('open')" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
+                <button type="button" onclick="window.uangkuMotion.closeDetails(this.closest('details'))" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </form>
         </details>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-stagger class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($wallets as $wallet)
             @php $meta = $walletTypeMeta[$wallet->type] ?? ['label' => $wallet->type, 'dot' => '#7b7266']; @endphp
-            <div class="surface-raised rounded-lg p-4">
+            <div class="surface-raised card-hover rounded-lg p-4">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-medium" style="color: var(--ink-1);">{{ $wallet->name }}</span>
                     <span class="inline-flex items-center gap-1.5 text-xs" style="color: var(--ink-3);">
@@ -286,7 +286,7 @@
                             <span class="font-mono-num shrink-0 text-xs" style="color: var(--ink-2);">{{ $rp($catTotal) }} <span style="color: var(--ink-3);">· {{ $pct }}%</span></span>
                         </div>
                         <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full" style="background-color: var(--raised);" role="img" aria-label="{{ $catName }} {{ $pct }} persen dari total pengeluaran">
-                            <div class="h-full rounded-full" style="width: {{ $pct }}%; background-color: var(--accent);"></div>
+                            <div class="bar-fill h-full rounded-full" style="width: {{ $pct }}%; background-color: var(--accent);"></div>
                         </div>
                     </div>
                 @endforeach
@@ -338,7 +338,7 @@
                 <button type="submit" class="btn-accent h-9 px-4 text-sm font-medium">
                     Simpan
                 </button>
-                <button type="button" onclick="this.closest('details').removeAttribute('open')" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
+                <button type="button" onclick="window.uangkuMotion.closeDetails(this.closest('details'))" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </form>
@@ -368,7 +368,7 @@
                 @endforeach
             </select>
         </div>
-        <div id="txCategoryField">
+        <div id="txCategoryField" class="animate-in">
             <label class="mb-1 block text-xs" style="color: var(--ink-3);">Kategori</label>
             <select id="txCategory" name="category_id" class="ctrl h-10 w-full px-3 text-sm">
                 @foreach ($categories as $category)
@@ -378,7 +378,7 @@
                 @endforeach
             </select>
         </div>
-        <div id="txDestinationField" class="hidden">
+        <div id="txDestinationField" class="animate-in hidden">
             <label class="mb-1 block text-xs" style="color: var(--ink-3);">Dompet tujuan</label>
             <select id="txDestination" name="to_wallet_id" class="ctrl h-10 w-full px-3 text-sm">
                 <option value="">Pilih dompet</option>
@@ -442,57 +442,26 @@
                             {{ $tx->type === 'income' ? '+' : ($tx->type === 'expense' ? '−' : '↔') }}{{ $rp($tx->amount) }}
                         </td>
                         <td class="whitespace-nowrap py-3 text-right">
-                            <form method="POST" action="{{ route('transactions.destroy', $tx) }}" onsubmit="return confirm('Hapus transaksi ini?')" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-xs font-medium hover:underline" style="color: var(--neg);">Hapus</button>
-                            </form>
-                            <details class="inline-block text-left">
-                                <summary class="ml-3 cursor-pointer text-xs font-medium" style="color: var(--ink-2);">Edit</summary>
-                                <form method="POST" action="{{ route('transactions.update', $tx) }}" data-transaction-form class="surface absolute right-8 z-10 mt-2 grid w-64 gap-2 rounded-lg p-3 shadow-lg">
+                            <div class="inline-flex items-center justify-end gap-1">
+                                <button
+                                    type="button"
+                                    class="btn-ghost h-8 px-2.5 text-xs font-medium"
+                                    data-edit-tx
+                                    data-action="{{ route('transactions.update', $tx) }}"
+                                    data-date="{{ $tx->transaction_date->format('Y-m-d') }}"
+                                    data-type="{{ $tx->type }}"
+                                    data-wallet="{{ $tx->wallet_id }}"
+                                    data-category="{{ $tx->category_id ?? '' }}"
+                                    data-destination="{{ $tx->to_wallet_id ?? '' }}"
+                                    data-amount="{{ $tx->amount }}"
+                                    data-description="{{ $tx->description ?? '' }}"
+                                >Edit</button>
+                                <form method="POST" action="{{ route('transactions.destroy', $tx) }}" onsubmit="return confirm('Hapus transaksi ini?')" class="inline">
                                     @csrf
-                                    @method('PUT')
-                                    <label class="text-xs" style="color: var(--ink-3);">Tanggal
-                                        <input type="date" name="transaction_date" value="{{ $tx->transaction_date->format('Y-m-d') }}" required class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                    </label>
-                                    <label class="text-xs" style="color: var(--ink-3);">Jenis
-                                        <select name="type" data-edit-type class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                            <option value="income" @selected($tx->type === 'income')>Pemasukan</option>
-                                            <option value="expense" @selected($tx->type === 'expense')>Pengeluaran</option>
-                                            <option value="transfer" @selected($tx->type === 'transfer')>Transfer</option>
-                                        </select>
-                                    </label>
-                                    <label class="text-xs" style="color: var(--ink-3);">Dompet asal
-                                        <select name="wallet_id" required class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                            @foreach ($wallets as $wallet)
-                                                <option value="{{ $wallet->id }}" @selected($tx->wallet_id === $wallet->id)>{{ $wallet->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                    <label data-edit-category-field class="text-xs" style="color: var(--ink-3);">Kategori
-                                        <select name="category_id" data-edit-category class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                            @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}" data-type="{{ $category->type }}" @selected($tx->category_id === $category->id)>{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                    <label data-edit-destination-field class="hidden text-xs" style="color: var(--ink-3);">Dompet tujuan
-                                        <select name="to_wallet_id" class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                            <option value="">Pilih dompet</option>
-                                            @foreach ($wallets as $wallet)
-                                                <option value="{{ $wallet->id }}" @selected($tx->to_wallet_id === $wallet->id)>{{ $wallet->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                    <label class="text-xs" style="color: var(--ink-3);">Nominal
-                                        <span class="ctrl mt-1 flex h-8 items-center px-2 text-xs"><span class="mr-1">Rp</span><input type="text" inputmode="numeric" data-money-target="edit_tx_{{ $tx->id }}" value="{{ number_format($tx->amount, 0, ',', '.') }}" required class="money-display font-mono-num w-full bg-transparent text-right focus:outline-none"><input type="hidden" id="edit_tx_{{ $tx->id }}" name="amount" value="{{ $tx->amount }}"></span>
-                                    </label>
-                                    <label class="text-xs" style="color: var(--ink-3);">Catatan
-                                        <input type="text" name="description" value="{{ $tx->description }}" class="ctrl mt-1 h-8 w-full px-2 text-xs">
-                                    </label>
-                                    <button type="submit" class="btn-accent h-8 text-xs font-medium">Simpan perubahan</button>
+                                    @method('DELETE')
+                                    <button type="submit" class="inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium hover:underline" style="color: var(--neg);">Hapus</button>
                                 </form>
-                            </details>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -504,6 +473,77 @@
         </table>
     </div>
 </section>
+
+{{-- Modal Edit Transaksi --}}
+<dialog id="editTxDialog" aria-labelledby="editTxTitle" class="surface m-auto w-[min(30rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl">
+    <form method="POST" id="editTxForm" class="p-6">
+        @csrf
+        @method('PUT')
+        <div class="flex items-center justify-between gap-4">
+            <h3 id="editTxTitle" class="text-base font-medium" style="color: var(--ink-1);">Edit transaksi</h3>
+            <button type="button" data-close-dialog aria-label="Tutup" class="btn-ghost inline-flex h-8 w-8 items-center justify-center">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label for="editTxDate" class="mb-1 block text-xs" style="color: var(--ink-3);">Tanggal</label>
+                <input id="editTxDate" type="date" name="transaction_date" required class="ctrl h-10 w-full px-3 text-sm">
+            </div>
+            <div>
+                <label for="editTxType" class="mb-1 block text-xs" style="color: var(--ink-3);">Jenis</label>
+                <select id="editTxType" name="type" class="ctrl h-10 w-full px-3 text-sm">
+                    <option value="expense">Pengeluaran</option>
+                    <option value="income">Pemasukan</option>
+                    <option value="transfer">Transfer</option>
+                </select>
+            </div>
+            <div>
+                <label for="editTxWallet" class="mb-1 block text-xs" style="color: var(--ink-3);">Dompet asal</label>
+                <select id="editTxWallet" name="wallet_id" required class="ctrl h-10 w-full px-3 text-sm">
+                    @foreach ($wallets as $wallet)
+                        <option value="{{ $wallet->id }}">{{ $wallet->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div id="editTxCategoryField" class="animate-in">
+                <label for="editTxCategory" class="mb-1 block text-xs" style="color: var(--ink-3);">Kategori</label>
+                <select id="editTxCategory" name="category_id" class="ctrl h-10 w-full px-3 text-sm">
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" data-type="{{ $category->type }}">{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div id="editTxDestinationField" class="animate-in hidden">
+                <label for="editTxDestination" class="mb-1 block text-xs" style="color: var(--ink-3);">Dompet tujuan</label>
+                <select id="editTxDestination" name="to_wallet_id" class="ctrl h-10 w-full px-3 text-sm">
+                    <option value="">Pilih dompet</option>
+                    @foreach ($wallets as $wallet)
+                        <option value="{{ $wallet->id }}">{{ $wallet->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="sm:col-span-2">
+                <label for="editTxAmountDisplay" class="mb-1 block text-xs" style="color: var(--ink-3);">Nominal</label>
+                <div class="ctrl flex h-10 items-center px-3 text-sm">
+                    <span class="mr-2 text-xs" style="color: var(--ink-3);">Rp</span>
+                    <input id="editTxAmountDisplay" type="text" inputmode="numeric" data-money-target="editTxAmount" required class="money-display font-mono-num w-full bg-transparent text-right font-medium focus:outline-none">
+                    <input type="hidden" id="editTxAmount" name="amount">
+                </div>
+            </div>
+            <div class="sm:col-span-2">
+                <label for="editTxDescription" class="mb-1 block text-xs" style="color: var(--ink-3);">Catatan</label>
+                <input id="editTxDescription" type="text" name="description" placeholder="Tambahkan catatan" class="ctrl h-10 w-full px-3 text-sm">
+            </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-3 border-t pt-4" style="border-color: var(--hairline);">
+            <button type="button" data-close-dialog class="btn-ghost h-10 px-4 text-sm font-medium">Batal</button>
+            <button type="submit" class="btn-accent h-10 px-5 text-sm font-medium">Simpan perubahan</button>
+        </div>
+    </form>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
@@ -568,16 +608,44 @@
     txWallet.addEventListener('change', () => syncTransactionFields(txType, txCategory, txCategoryField, txDestinationField, txDestination, txWallet));
     syncTransactionFields(txType, txCategory, txCategoryField, txDestinationField, txDestination, txWallet);
 
-    document.querySelectorAll('[data-transaction-form]').forEach((form) => {
-        const type = form.querySelector('[data-edit-type]');
-        const category = form.querySelector('[data-edit-category]');
-        const categoryField = form.querySelector('[data-edit-category-field]');
-        const destinationField = form.querySelector('[data-edit-destination-field]');
-        const destination = destinationField.querySelector('select');
-        const wallet = form.querySelector('select[name="wallet_id"]');
-        type.addEventListener('change', () => syncTransactionFields(type, category, categoryField, destinationField, destination, wallet));
-        wallet.addEventListener('change', () => syncTransactionFields(type, category, categoryField, destinationField, destination, wallet));
-        syncTransactionFields(type, category, categoryField, destinationField, destination, wallet);
+    const editTxDialog = document.getElementById('editTxDialog');
+    const editTxForm = document.getElementById('editTxForm');
+    const editTxDate = document.getElementById('editTxDate');
+    const editTxType = document.getElementById('editTxType');
+    const editTxWallet = document.getElementById('editTxWallet');
+    const editTxCategory = document.getElementById('editTxCategory');
+    const editTxCategoryField = document.getElementById('editTxCategoryField');
+    const editTxDestinationField = document.getElementById('editTxDestinationField');
+    const editTxDestination = document.getElementById('editTxDestination');
+    const editTxAmountDisplay = document.getElementById('editTxAmountDisplay');
+    const editTxDescription = document.getElementById('editTxDescription');
+
+    editTxType.addEventListener('change', () => syncTransactionFields(editTxType, editTxCategory, editTxCategoryField, editTxDestinationField, editTxDestination, editTxWallet));
+    editTxWallet.addEventListener('change', () => syncTransactionFields(editTxType, editTxCategory, editTxCategoryField, editTxDestinationField, editTxDestination, editTxWallet));
+
+    document.querySelectorAll('[data-edit-tx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            editTxForm.action = btn.dataset.action;
+            editTxDate.value = btn.dataset.date;
+            editTxType.value = btn.dataset.type;
+            editTxWallet.value = btn.dataset.wallet;
+            editTxCategory.value = btn.dataset.category;
+            editTxDestination.value = btn.dataset.destination;
+            editTxAmountDisplay.value = btn.dataset.amount;
+            editTxAmountDisplay.dispatchEvent(new Event('input'));
+            editTxDescription.value = btn.dataset.description;
+            syncTransactionFields(editTxType, editTxCategory, editTxCategoryField, editTxDestinationField, editTxDestination, editTxWallet);
+            window.uangkuMotion.openDialog(editTxDialog);
+        });
+    });
+
+    editTxDialog.querySelectorAll('[data-close-dialog]').forEach((btn) => btn.addEventListener('click', () => window.uangkuMotion.closeDialog(editTxDialog)));
+    editTxDialog.addEventListener('click', (e) => {
+        if (e.target === editTxDialog) window.uangkuMotion.closeDialog(editTxDialog);
+    });
+    editTxDialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        window.uangkuMotion.closeDialog(editTxDialog);
     });
 
     const formatRp = (val) => 'Rp ' + fmtId.format(val);
