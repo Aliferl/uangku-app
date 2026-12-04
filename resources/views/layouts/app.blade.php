@@ -131,9 +131,14 @@
         tbody tr { transition: background-color 180ms var(--ease); }
         tbody tr:hover { background-color: color-mix(in srgb, var(--raised) 55%, transparent); }
 
-        dialog::backdrop {
+        @keyframes backdropFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        dialog[open]::backdrop {
             background: rgba(18, 17, 15, 0.48);
-            backdrop-filter: blur(3px);
+            backdrop-filter: blur(4px);
+            animation: backdropFade 280ms var(--ease) both;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -272,39 +277,58 @@
             });
 
             if (!reduced) {
-                document.querySelectorAll('[data-stagger]').forEach((group) => {
-                    gsap.from(group.children, {
-                        y: 12,
-                        opacity: 0,
-                        duration: 0.42,
-                        stagger: 0.045,
-                        ease: 'power3.out',
-                        clearProps: 'transform,opacity'
-                    });
-                });
+                const revealObserver = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        const el = entry.target;
+                        obs.unobserve(el);
 
-                const bars = document.querySelectorAll('.bar-fill');
-                if (bars.length) {
-                    gsap.from(bars, {
-                        scaleX: 0,
-                        duration: 0.65,
-                        stagger: 0.05,
-                        ease: 'power3.out',
-                        clearProps: 'transform'
+                        if (el.hasAttribute('data-stagger')) {
+                            gsap.fromTo(el.children,
+                                { y: 28, opacity: 0, scale: 0.96 },
+                                { y: 0, opacity: 1, scale: 1, duration: 0.65, stagger: 0.075, ease: 'power3.out', clearProps: 'transform,opacity' }
+                            );
+                        } else {
+                            gsap.fromTo(el,
+                                { y: 32, opacity: 0, scale: 0.98 },
+                                { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }
+                            );
+                        }
+
+                        const bars = el.querySelectorAll('.bar-fill');
+                        if (bars.length) {
+                            gsap.fromTo(bars,
+                                { scaleX: 0 },
+                                { scaleX: 1, duration: 0.85, stagger: 0.07, delay: 0.15, ease: 'power3.out', clearProps: 'transform' }
+                            );
+                        }
                     });
-                }
+                }, { threshold: 0.05 });
+
+                document.querySelectorAll('[data-scroll-reveal], [data-stagger]').forEach((el) => {
+                    gsap.set(el.hasAttribute('data-stagger') ? el.children : el, { opacity: 0 });
+                    revealObserver.observe(el);
+                });
             }
 
             window.uangkuMotion = {
                 closeDetails,
                 openDialog: (dialog) => {
-                    dialog.showModal();
-                    if (reduced) return;
+                    if (reduced) {
+                        dialog.showModal();
+                        return;
+                    }
                     gsap.killTweensOf(dialog);
-                    gsap.fromTo(dialog,
-                        { opacity: 0, y: 16, scale: 0.96 },
-                        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
-                    );
+                    gsap.set(dialog, { opacity: 0, y: 28, scale: 0.92 });
+                    dialog.showModal();
+                    gsap.to(dialog, {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 0.42,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity'
+                    });
                 },
                 closeDialog: (dialog) => {
                     if (reduced || !dialog.open) {
@@ -314,9 +338,9 @@
                     gsap.killTweensOf(dialog);
                     gsap.to(dialog, {
                         opacity: 0,
-                        y: 10,
-                        scale: 0.97,
-                        duration: 0.18,
+                        y: 16,
+                        scale: 0.94,
+                        duration: 0.24,
                         ease: 'power2.in',
                         onComplete: () => {
                             dialog.close();
